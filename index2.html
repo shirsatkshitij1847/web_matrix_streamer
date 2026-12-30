@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebSocket Server</title>
+</head>
+<body>
+
+    <h1 id="status">Connecting...</h1>
+    <div id="messages"></div>
+
+    <script>
+        const socket = new WebSocket("wss://webstreamer.testincursion.online");
+
+        socket.onopen = () => {
+            console.log("WebSocket Connected!");
+            document.getElementById("status").textContent = "Connected";
+        };
+
+        socket.onclose = () => {
+            document.getElementById("status").textContent = "Disconnected";
+        };
+
+        socket.onerror = (error) => {
+            console.error("WebSocket error:", error);
+        };
+
+        socket.onmessage = (event) => {
+            console.log("Message from server:", event.data);
+
+            try {
+                const data = JSON.parse(event.data);
+
+                const { matrix, testExecutionId } = data;
+
+                const messageContainer =
+                    document.getElementById("messages");
+
+                const message = document.createElement("h3");
+
+                message.textContent = `${testExecutionId} - ${JSON.stringify(matrix, null, 2)}`;
+
+                messageContainer.appendChild(message);
+
+            } catch (error) {
+                console.error("Invalid WebSocket message:", error);
+            }
+        };
+    </script>
+
+</body>
+</html>

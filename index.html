@@ -1,0 +1,696 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Performance Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #111315;
+            color: #d5d7dc;
+        }
+
+        .header {
+            height: 55px;
+            background: #1c1e21;
+            border-bottom: 1px solid #292c30;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 25px;
+        }
+
+        .logo {
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .header-right {
+            font-size: 12px;
+            color: #9299a3;
+        }
+
+        .container {
+            padding: 22px;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .page-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .page-title h1 {
+            font-size: 20px;
+            color: #f1f3f5;
+        }
+
+        .status {
+            font-size: 12px;
+            padding: 7px 13px;
+            border-radius: 20px;
+            background: #25282b;
+            border: 1px solid #34383d;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            background: #191b1e;
+            border: 1px solid #292c30;
+            border-radius: 7px;
+            padding: 18px;
+        }
+
+        .summary-card h3 {
+            color: #9299a3;
+            font-size: 12px;
+            font-weight: normal;
+        }
+
+        .summary-value {
+            font-size: 25px;
+            font-weight: bold;
+            color: #f1f3f5;
+        }
+
+        .summary-label {
+            color: #858b95;
+            font-size: 11px;
+            margin-top: 7px;
+        }
+
+        .panel {
+            background: #191b1e;
+            border: 1px solid #292c30;
+            border-radius: 7px;
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .panel-header h2 {
+            color: #c7cbd1;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .panel-subtitle {
+            font-size: 11px;
+            color: #858b95;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 370px;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px;
+        }
+
+        th {
+            background: #202327;
+            color: #9299a3;
+            font-size: 11px;
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #34383d;
+        }
+
+        td {
+            color: #d5d7dc;
+            font-size: 12px;
+            padding: 13px;
+            border-bottom: 1px solid #292c30;
+        }
+
+        tr:hover {
+            background: #222529;
+        }
+
+        .metric-value {
+            color: #55c9ae;
+            font-weight: bold;
+        }
+
+        .footer {
+            text-align: center;
+            color: #626972;
+            font-size: 11px;
+            padding: 15px;
+        }
+
+        @media (max-width: 900px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 550px) {
+            .container {
+                padding: 12px;
+            }
+
+            .summary-grid {
+                gap: 8px;
+            }
+
+            .summary-card {
+                padding: 12px;
+            }
+
+            .chart-container {
+                height: 300px;
+            }
+
+            .header {
+                padding: 0 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <div class="logo">⚡ Acme | Performance Monitoring</div>
+        <div class="header-right">LIVE LOAD TEST DASHBOARD</div>
+    </div>
+
+    <div class="container">
+
+        <div class="page-title">
+            <h1>Performance Overview</h1>
+            <div id="status" class="status">● Connecting...</div>
+        </div>
+
+        <div class="summary-grid">
+
+            <div class="summary-card">
+                <h3>Test Executions</h3>
+                <div class="summary-value" id="totalTests">0</div>
+                <div class="summary-label">Total executions received</div>
+            </div>
+
+            <div class="summary-card">
+                <h3>Metrics Received</h3>
+                <div class="summary-value" id="totalMetrics">0</div>
+                <div class="summary-label">Unique metric values</div>
+            </div>
+
+            <div class="summary-card">
+                <h3>Metric Types</h3>
+                <div class="summary-value" id="metricTypes">0</div>
+                <div class="summary-label">Active performance metrics</div>
+            </div>
+
+            <div class="summary-card">
+                <h3>Connection</h3>
+                <div class="summary-value"
+                     id="connectionValue"
+                     style="font-size:19px;color:#55c9ae">
+                    Waiting
+                </div>
+                <div class="summary-label">WebSocket status</div>
+            </div>
+
+        </div>
+
+        <div class="panel">
+
+            <div class="panel-header">
+                <h2>Performance Across Test Executions</h2>
+                <span class="panel-subtitle">Live performance metrics</span>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="performanceChart"></canvas>
+            </div>
+
+        </div>
+
+        <div class="panel">
+
+            <div class="panel-header">
+                <h2>Latest Performance Values</h2>
+                <span class="panel-subtitle">Incoming WebSocket results</span>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Test Execution ID</th>
+                            <th>Metric</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="resultsTable"></tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            Live Performance Monitoring Dashboard
+        </div>
+
+    </div>
+
+<script>
+
+// =====================================
+// WEBSOCKET
+// =====================================
+
+const socket = new WebSocket("wss://webstreamer.testincursion.online");
+
+// =====================================
+// GLOBAL DATA
+// =====================================
+
+const metricDatasets = {};
+const testIds = [];
+const receivedPoints = new Set();
+
+let totalMetricsReceived = 0;
+let colorIndex = 0;
+
+const colors = [
+    "#e99a55",
+    "#5298d5",
+    "#a77be8",
+    "#55c9ae",
+    "#e47777",
+    "#d7bc69",
+    "#6ba9a0",
+    "#b18aaf"
+];
+
+// =====================================
+// CHART INITIALIZATION
+// =====================================
+
+const ctx = document
+    .getElementById("performanceChart")
+    .getContext("2d");
+
+const chart = new Chart(ctx, {
+
+    type: "line",
+
+    data: {
+        labels: [],
+        datasets: []
+    },
+
+    options: {
+
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+
+        interaction: {
+            intersect: false,
+            mode: "index"
+        },
+
+        plugins: {
+
+            legend: {
+                display: true,
+                position: "bottom",
+
+                labels: {
+                    color: "#9299a3",
+                    usePointStyle: true,
+                    pointStyle: "line",
+                    padding: 18,
+                    boxWidth: 25
+                }
+            },
+
+            tooltip: {
+
+                enabled: true,
+                backgroundColor: "#20252d",
+                titleColor: "#ffffff",
+                bodyColor: "#d5dce5",
+                borderColor: "#5298d5",
+                borderWidth: 1,
+                cornerRadius: 8,
+                padding: 14,
+                displayColors: true,
+
+                callbacks: {
+
+                    title: function(context) {
+
+                        const index = context[0].dataIndex;
+
+                        return "Test Execution: " + testIds[index];
+
+                    },
+
+                    label: function(context) {
+
+                        return context.dataset.label +
+                            ": " +
+                            context.parsed.y.toFixed(2);
+
+                    }
+
+                }
+
+            }
+
+        },
+
+        scales: {
+
+            x: {
+
+                type: "category",
+
+                title: {
+                    display: true,
+                    text: "Test Execution ID",
+                    color: "#9299a3"
+                },
+
+                ticks: {
+                    color: "#858b95",
+                    font: {
+                        size: 10,
+                        weight: "bold"
+                    },
+                    maxRotation: 0
+                },
+
+                grid: {
+                    color: "rgba(130,140,150,0.12)"
+                }
+
+            },
+
+            y: {
+
+                title: {
+                    display: true,
+                    text: "Performance Value",
+                    color: "#9299a3"
+                },
+
+                ticks: {
+                    color: "#858b95",
+                    font: {
+                        size: 10
+                    }
+                },
+
+                grid: {
+                    color: "rgba(130,140,150,0.15)"
+                }
+
+            }
+
+        }
+
+    }
+
+});
+
+// =====================================
+// CONNECTION STATUS
+// =====================================
+
+function updateConnectionStatus(status, color) {
+
+    document.getElementById("status").textContent =
+        "● " + status;
+
+    document.getElementById("status").style.color = color;
+
+    document.getElementById("connectionValue").textContent =
+        status;
+
+    document.getElementById("connectionValue").style.color =
+        color;
+
+}
+
+socket.onopen = () => {
+    updateConnectionStatus("Connected", "#55c9ae");
+};
+
+socket.onclose = () => {
+    updateConnectionStatus("Disconnected", "#e47777");
+};
+
+socket.onerror = (error) => {
+
+    console.error("WebSocket error:", error);
+
+    updateConnectionStatus("Connection Error", "#e47777");
+
+};
+
+// =====================================
+// RECEIVE WEBSOCKET DATA
+// =====================================
+
+socket.onmessage = (event) => {
+
+    try {
+
+        const data = JSON.parse(event.data);
+
+        const {
+            matrix,
+            testExecutionId
+        } = data;
+
+        console.log("Received:", data);
+
+        if (
+            typeof testExecutionId !== "string" ||
+            !testExecutionId.trim() ||
+            !matrix ||
+            typeof matrix !== "object" ||
+            Array.isArray(matrix)
+        ) {
+            console.warn("Invalid message:", data);
+            return;
+        }
+
+        const entries = Object.entries(matrix).filter(
+            ([metric, value]) =>
+                typeof value === "number" &&
+                Number.isFinite(value)
+        );
+
+        if (entries.length === 0) {
+            return;
+        }
+
+        // Add new execution
+
+        if (!testIds.includes(testExecutionId)) {
+
+            testIds.push(testExecutionId);
+
+            // Short label on X-axis
+            chart.data.labels.push("T" + testIds.length);
+
+            // Extend existing datasets
+            Object.values(metricDatasets).forEach(dataset => {
+                dataset.data.push(null);
+            });
+
+        }
+
+        const xIndex = testIds.indexOf(testExecutionId);
+
+        // Process metrics
+
+        entries.forEach(([metricName, metricValue]) => {
+
+            const pointKey =
+                testExecutionId + "::" + metricName;
+
+            if (receivedPoints.has(pointKey)) {
+                console.warn("Duplicate metric:", pointKey);
+                return;
+            }
+
+            receivedPoints.add(pointKey);
+
+            // Create metric dataset
+
+            if (!metricDatasets[metricName]) {
+
+                const color =
+                    colors[colorIndex % colors.length];
+
+                colorIndex++;
+
+                const dataset = {
+
+                    label: metricName,
+
+                    data: new Array(testIds.length).fill(null),
+
+                    borderColor: color,
+                    backgroundColor: color,
+
+                    borderWidth: 2,
+
+                    // Straight lines
+                    tension: 0,
+
+                    fill: false,
+
+                    pointRadius: 3,
+                    pointHoverRadius: 7,
+
+                    pointBackgroundColor: color,
+                    pointBorderColor: "#191b1e",
+                    pointBorderWidth: 2,
+
+                    spanGaps: false
+
+                };
+
+                metricDatasets[metricName] = dataset;
+
+                chart.data.datasets.push(dataset);
+
+            }
+
+            const dataset = metricDatasets[metricName];
+
+            while (dataset.data.length < testIds.length) {
+                dataset.data.push(null);
+            }
+
+            dataset.data[xIndex] = metricValue;
+
+            // Add table row
+
+            addTableRow(
+                testExecutionId,
+                metricName,
+                metricValue
+            );
+
+            totalMetricsReceived++;
+
+        });
+
+        updateSummary();
+
+        chart.update("none");
+
+    } catch (error) {
+
+        console.error(
+            "Error processing WebSocket message:",
+            error
+        );
+
+    }
+
+};
+
+// =====================================
+// ADD TABLE ROW
+// =====================================
+
+function addTableRow(testId, metricName, value) {
+
+    const tbody = document.getElementById("resultsTable");
+
+    const row = document.createElement("tr");
+
+    const values = [
+        testId,
+        metricName,
+        value.toFixed(2)
+    ];
+
+    values.forEach((text, index) => {
+
+        const td = document.createElement("td");
+
+        td.textContent = text;
+
+        if (index === 2) {
+            td.className = "metric-value";
+        }
+
+        row.appendChild(td);
+
+    });
+
+    // Newest results first
+    tbody.insertBefore(row, tbody.firstChild);
+
+}
+
+// =====================================
+// UPDATE SUMMARY
+// =====================================
+
+function updateSummary() {
+
+    document.getElementById("totalTests").textContent =
+        testIds.length;
+
+    document.getElementById("totalMetrics").textContent =
+        totalMetricsReceived;
+
+    document.getElementById("metricTypes").textContent =
+        Object.keys(metricDatasets).length;
+
+}
+
+</script>
+
+</body>
+</html>

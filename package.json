@@ -1,0 +1,25 @@
+{
+  "type": "module",
+  "dependencies": {
+    "@aws-sdk/client-cloudwatch-logs": "^3.1113.0",
+    "@aws-sdk/client-ecs": "^3.1102.0",
+    "@aws-sdk/client-s3": "^3.1191.0",
+    "commander": "^15.0.0",
+    "crypto": "^1.0.1",
+    "dotenv": "^17.4.2",
+    "esbuild": "^0.28.1",
+    "express": "^5.2.1",
+    "install": "^0.13.0",
+    "ioredis": "^6.2.0",
+    "jszip": "^3.10.1",
+    "mongoose": "^9.9.1",
+    "node-pty": "^1.1.0",
+    "playwright": "^1.66.1",
+    "unzipper": "^0.12.5",
+    "web-vitals": "^6.2.3",
+    "ws": "^8.23.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.62.1"
+  }
+}
